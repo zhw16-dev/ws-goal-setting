@@ -950,8 +950,8 @@ function GoalInsightsView({ goal, onBack }) {
           <div className="projection-card-stat">
             You'll reach your goal by <strong>{getMonthYear(new Date(goal.projectedCompletion))}</strong>
           </div>
-          <div className="projection-card-sub" style={{ color: goal.monthsAheadOrBehind > 0 ? "var(--ws-green)" : "var(--ws-yellow)" }}>
-            {goal.monthsAheadOrBehind > 0 ? `${goal.monthsAheadOrBehind} month ahead of schedule` : `${Math.abs(goal.monthsAheadOrBehind)} months behind schedule`}
+          <div className="projection-card-sub" style={{ color: goal.monthsAheadOrBehind > 0 ? "var(--ws-green-dark)" : goal.monthsAheadOrBehind === 0 ? "var(--ws-grey-500)" : "var(--ws-yellow)" }}>
+            {goal.monthsAheadOrBehind > 0 ? `${goal.monthsAheadOrBehind} month${goal.monthsAheadOrBehind !== 1 ? "s" : ""} ahead of schedule` : goal.monthsAheadOrBehind === 0 ? "Right on schedule" : `${Math.abs(goal.monthsAheadOrBehind)} months behind schedule`}
           </div>
         </div>
 
@@ -1020,6 +1020,7 @@ export default function App() {
   const handleConfirm = () => {
     const acct = goalConfig.linkedAccount;
     const pct = Math.round((acct.balance / goalConfig.targetAmount) * 1000) / 10;
+    const aheadMonths = pct > 0 ? Math.max(1, Math.round((pct / 100) * goalConfig.months * 0.1)) : 0;
     const newGoal = {
       id: Date.now(),
       type: goalConfig.id, label: goalConfig.label, icon: goalConfig.icon,
@@ -1032,10 +1033,12 @@ export default function App() {
       projectedCompletion: goalConfig.targetDate.toISOString().split("T")[0],
       status: "on_track",
       progressPercent: pct,
-      monthsRemaining: goalConfig.months, monthsAheadOrBehind: 1,
+      monthsRemaining: goalConfig.months, monthsAheadOrBehind: aheadMonths,
       pinned: false,
     };
     setGoals(prev => [...prev, newGoal]);
+    // Store the linked account so celebration can navigate to it
+    setSelectedAccount(acct);
     go("celebration");
   };
 
@@ -1121,7 +1124,11 @@ export default function App() {
           )}
           {screen === "celebration" && (
             <motion.div key="celebration" {...fadeIn} transition={{ duration: 0.4 }} style={{ position: "absolute", inset: 0, zIndex: 100 }}>
-              <CelebrationOverlay onDone={() => go("home")} />
+              <CelebrationOverlay onDone={() => {
+                setSelectedGoalType(null);
+                setGoalConfig(null);
+                go("account-detail");
+              }} />
             </motion.div>
           )}
           {screen === "insights" && viewingGoal && wrap("insights", slideRight,
