@@ -409,7 +409,7 @@ function HomeFeed({ goals, accounts, promptDismissed, onDismissPrompt, onCreateG
 function InvestmentAccountView({ account, goals, onBack, onViewGoal, onPin }) {
   const timeRanges = ["1D", "1W", "1M", "3M", "YTD", "1Y", "ALL"];
   const [selectedRange, setSelectedRange] = useState("ALL");
-  const goalHere = goals.find(g => g.linkedAccount === account.id);
+  const goalsHere = goals.filter(g => g.linkedAccount === account.id);
 
   return (
     <div className="acct-detail-screen">
@@ -443,9 +443,9 @@ function InvestmentAccountView({ account, goals, onBack, onViewGoal, onPin }) {
           ))}
         </div>
 
-        {/* Goal card if linked */}
-        {goalHere && (
-          <div className="acct-goal-card-wrap">
+        {/* Goal cards if linked */}
+        {goalsHere.map(goalHere => (
+          <div key={goalHere.id} className="acct-goal-card-wrap">
             <div className="acct-goal-card" onClick={() => onViewGoal(goalHere)}>
               <div className="goal-card-row">
                 <span className="goal-card-label"><span>{goalHere.icon}</span> {goalHere.name || goalHere.label}</span>
@@ -465,7 +465,7 @@ function InvestmentAccountView({ account, goals, onBack, onViewGoal, onPin }) {
               </div>
             </div>
           </div>
-        )}
+        ))}
 
         {/* Available to trade */}
         <div className="available-card">
@@ -502,13 +502,13 @@ function ChequingAccountView({ account, goals, onBack, onViewGoal, onPin }) {
     if (!grouped[a.date]) grouped[a.date] = [];
     grouped[a.date].push(a);
   });
-  const goalHere = goals.find(g => g.linkedAccount === account.id);
+  const goalsHere = goals.filter(g => g.linkedAccount === account.id);
 
   return (
     <div className="acct-detail-screen">
       <div className="top-nav">
         <button className="nav-btn" onClick={onBack}><BackIcon /></button>
-        <span className="top-nav-title">Chequing</span>
+        <span className="top-nav-title">{account.label}</span>
         <div className="top-nav-right-group">
           <button className="nav-btn"><CardIcon /></button>
           <button className="nav-btn"><GearIcon /></button>
@@ -520,10 +520,12 @@ function ChequingAccountView({ account, goals, onBack, onViewGoal, onPin }) {
         <div className="chq-balance-section">
           <div className="chq-balance-row">
             <div className="chq-balance">{formatCurrencyExact(account.balance)}</div>
-            <div className="chq-card-badge">
-              <CreditCardSmall />
-              <span>{"\u2022\u2022\u2022\u2022"} {account.cardNumber}</span>
-            </div>
+            {account.cardNumber && (
+              <div className="chq-card-badge">
+                <CreditCardSmall />
+                <span>{"\u2022\u2022\u2022\u2022"} {account.cardNumber}</span>
+              </div>
+            )}
           </div>
         </div>
 
@@ -559,9 +561,9 @@ function ChequingAccountView({ account, goals, onBack, onViewGoal, onPin }) {
           </div>
         </div>
 
-        {/* Goal card if linked to chequing */}
-        {goalHere && (
-          <div className="acct-goal-card-wrap" style={{ padding: "16px 20px 0" }}>
+        {/* Goal cards if linked to this account */}
+        {goalsHere.map(goalHere => (
+          <div key={goalHere.id} className="acct-goal-card-wrap" style={{ padding: "16px 20px 0" }}>
             <div className="acct-goal-card" style={{ margin: 0 }} onClick={() => onViewGoal(goalHere)}>
               <div className="goal-card-row">
                 <span className="goal-card-label"><span>{goalHere.icon}</span> {goalHere.name || goalHere.label}</span>
@@ -581,7 +583,7 @@ function ChequingAccountView({ account, goals, onBack, onViewGoal, onPin }) {
               </div>
             </div>
           </div>
-        )}
+        ))}
 
         {/* Activity */}
         <div className="activity-section">
@@ -972,9 +974,16 @@ function GoalInsightsView({ goal, onBack }) {
 
       <div className="insights-section-title">Insights</div>
       <div className="insights-cards">
-        <div className="insight-card green">{"\uD83C\uDF89"} You've passed the halfway mark! You've saved over {formatCurrencyShort(goal.currentAmount)} toward your {goal.name || goal.label}.</div>
-        <div className="insight-card grey">{"\uD83D\uDCA1"} Your TFSA has $3,580 in contribution room remaining this year. Maximizing it could save you in taxes.</div>
-        <div className="insight-card grey">{"\uD83D\uDCC8"} Markets dipped 3% this week, but your goal timeline is {goal.monthsRemaining} months out. Stay the course {"\u2014"} short-term drops don't change your long-term plan.</div>
+        {goal.progressPercent >= 50 && (
+          <div className="insight-card green">{"\uD83C\uDF89"} You've passed the halfway mark! You've saved over {formatCurrencyShort(goal.currentAmount)} toward your {goal.name || goal.label}.</div>
+        )}
+        {goal.progressPercent < 50 && goal.progressPercent > 0 && (
+          <div className="insight-card green">{"\uD83D\uDE80"} You're off to a great start with {formatCurrencyShort(goal.currentAmount)} saved. Keep it up!</div>
+        )}
+        {goal.progressPercent === 0 && (
+          <div className="insight-card grey">{"\uD83D\uDCA1"} Make your first deposit to get started. Even small amounts add up over time.</div>
+        )}
+        <div className="insight-card grey">{"\uD83D\uDCC8"} Your goal timeline is {goal.monthsRemaining} months out. Staying consistent matters more than timing the market.</div>
       </div>
 
       <div className="insights-actions">
@@ -1010,16 +1019,19 @@ export default function App() {
 
   const handleConfirm = () => {
     const acct = goalConfig.linkedAccount;
+    const pct = Math.round((acct.balance / goalConfig.targetAmount) * 1000) / 10;
     const newGoal = {
       id: Date.now(),
       type: goalConfig.id, label: goalConfig.label, icon: goalConfig.icon,
       name: goalConfig.goalName || goalConfig.label,
       targetAmount: goalConfig.targetAmount, currentAmount: acct.balance,
       linkedAccount: goalConfig.linkedAccountId,
+      linkedAccountLabel: acct.label,
       targetDate: goalConfig.targetDate.toISOString().split("T")[0],
       monthlyContribution: goalConfig.monthlyContribution,
-      projectedCompletion: "2027-08-01", status: "on_track",
-      progressPercent: Math.round((acct.balance / goalConfig.targetAmount) * 1000) / 10,
+      projectedCompletion: goalConfig.targetDate.toISOString().split("T")[0],
+      status: "on_track",
+      progressPercent: pct,
       monthsRemaining: goalConfig.months, monthsAheadOrBehind: 1,
       pinned: false,
     };

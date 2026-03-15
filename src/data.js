@@ -1,6 +1,6 @@
 export const user = {
   name: "Will",
-  age: 26,
+  age: 22,
   totalWealth: 34095.42,
   allTimeGain: 1940.58,
   allTimeGainPercent: 6.03,
@@ -65,8 +65,8 @@ export const goalTypes = [
     label: "Retirement",
     icon: "\u2615\uFE0F",
     description: "Build long-term wealth",
-    defaultAmount: 100000,
-    defaultMonths: 240,
+    defaultAmount: 1000000,
+    defaultMonths: 480,
     defaultAccount: "__new",
     defaultNewAccountType: "rrsp",
     tip: "An RRSP lets you defer taxes on contributions until retirement, when you'll likely be in a lower tax bracket. You can contribute up to 18% of earned income.",
@@ -136,12 +136,22 @@ export function addMonths(date, months) {
 export function generateDateOptions() {
   const options = [];
   const now = new Date();
-  for (let i = 3; i <= 240; i++) {
+  for (let i = 3; i <= 600; i++) {
     const d = addMonths(now, i);
-    options.push({
-      value: i,
-      label: getMonthYear(d),
-    });
+    const dateStr = getMonthYear(d);
+    let label;
+    if (i < 24) {
+      label = `${i} month${i !== 1 ? "s" : ""} (${dateStr})`;
+    } else {
+      const years = Math.floor(i / 12);
+      const rem = i % 12;
+      if (rem === 0) {
+        label = `${years} years (${dateStr})`;
+      } else {
+        label = `${years}y ${rem}m (${dateStr})`;
+      }
+    }
+    options.push({ value: i, label });
   }
   return options;
 }
