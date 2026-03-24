@@ -1,5 +1,70 @@
 /* ================================================================ */
-/*  PHONE FRAME                                                     */
+/*  PHONE DEVICE                                                    */
+/* ================================================================ */
+.phone-device {
+  position: relative;
+  padding: 14px;
+  background: #1a1a1a;
+  border-radius: 58px;
+  box-shadow:
+    /* outer highlight */
+    0 0 0 1px rgba(255,255,255,0.1),
+    /* titanium edge */
+    0 0 0 3px #2a2a2e,
+    0 0 0 4px rgba(0,0,0,0.3),
+    /* depth shadows */
+    0 20px 60px rgba(0,0,0,0.35),
+    0 40px 80px rgba(0,0,0,0.15);
+}
+
+/* Side buttons */
+.phone-btn {
+  position: absolute;
+  background: linear-gradient(to right, #3a3a3e, #4a4a4e, #3a3a3e);
+}
+
+/* Silent switch (left) */
+.phone-btn-silent {
+  left: -3px;
+  top: 120px;
+  width: 4px;
+  height: 28px;
+  border-radius: 2px 0 0 2px;
+  background: linear-gradient(to left, #3a3a3e, #4a4a4e, #3a3a3e);
+}
+
+/* Volume Up (left) */
+.phone-btn-volup {
+  left: -3px;
+  top: 172px;
+  width: 4px;
+  height: 52px;
+  border-radius: 2px 0 0 2px;
+  background: linear-gradient(to left, #3a3a3e, #4a4a4e, #3a3a3e);
+}
+
+/* Volume Down (left) */
+.phone-btn-voldown {
+  left: -3px;
+  top: 234px;
+  width: 4px;
+  height: 52px;
+  border-radius: 2px 0 0 2px;
+  background: linear-gradient(to left, #3a3a3e, #4a4a4e, #3a3a3e);
+}
+
+/* Power button (right) */
+.phone-btn-power {
+  right: -3px;
+  top: 190px;
+  width: 4px;
+  height: 80px;
+  border-radius: 0 2px 2px 0;
+  background: linear-gradient(to right, #3a3a3e, #4a4a4e, #3a3a3e);
+}
+
+/* ================================================================ */
+/*  PHONE FRAME (screen area)                                       */
 /* ================================================================ */
 .phone-frame {
   width: 375px;
@@ -8,15 +73,12 @@
   border-radius: 44px;
   overflow: hidden;
   position: relative;
-  box-shadow:
-    0 0 0 1px rgba(0,0,0,0.08),
-    0 12px 40px rgba(0,0,0,0.12),
-    0 32px 64px rgba(0,0,0,0.08);
 }
+
 
 .phone-screen {
   width: 100%;
-  height: calc(100% - 56px);
+  height: calc(100% - 72px);
   overflow-x: hidden;
   overflow-y: auto;
   position: relative;
@@ -77,10 +139,11 @@
 /*  BOTTOM NAV                                                      */
 /* ================================================================ */
 .bottom-nav {
-  height: 56px;
+  height: 72px;
   border-top: 0.5px solid var(--ws-grey-200);
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+  padding-top: 6px;
   justify-content: space-around;
   background: var(--ws-white);
   position: absolute;
@@ -88,7 +151,20 @@
   left: 0;
   right: 0;
   z-index: 50;
-  padding-bottom: 4px;
+}
+
+/* Home indicator bar */
+.bottom-nav::after {
+  content: '';
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 134px;
+  height: 5px;
+  background: var(--ws-black);
+  border-radius: 100px;
+  opacity: 0.2;
 }
 
 .bottom-nav-item {

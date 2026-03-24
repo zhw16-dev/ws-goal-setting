@@ -1085,6 +1085,11 @@ export default function App() {
           Built with React + Framer Motion
         </div>
       </div>
+    <div className="phone-device">
+      <div className="phone-btn phone-btn-silent"></div>
+      <div className="phone-btn phone-btn-volup"></div>
+      <div className="phone-btn phone-btn-voldown"></div>
+      <div className="phone-btn phone-btn-power"></div>
     <div className="phone-frame">
       <div className="phone-screen">
         <AnimatePresence mode="wait">
@@ -1147,6 +1152,7 @@ export default function App() {
         </AnimatePresence>
       </div>
       <BottomNav />
+    </div>
     </div>
     </div>
   );
